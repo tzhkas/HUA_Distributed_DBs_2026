@@ -63,6 +63,7 @@ public class EmployeeQueryOptimization {
         try (Connection conn = DriverManager.getConnection(url, user, password)) {
             System.out.println("Connected to Oracle DB.\n");
 
+            resetPreviousRun(conn);
             insertRandomEmployees(conn);
             printEmployeeLocations(conn);
             showPlanBeforeIndex(conn);
@@ -86,6 +87,19 @@ public class EmployeeQueryOptimization {
         }
         System.out.print(prompt);
         return scanner.nextLine().trim();
+    }
+
+    // Clean up any synthetic employees and index from a previous run
+    private static void resetPreviousRun(Connection conn) throws SQLException {
+        dropIndexIfExists(conn, INDEX_NAME);
+        String baselineSsns = "888665555, 333445555, 123456789, 987654321, 999887777, 666884444, 453453453, 987987987";
+        try (Statement st = conn.createStatement()) {
+            st.executeUpdate("UPDATE EMPLOYEE SET SUPERSSN = NULL WHERE SSN NOT IN (" + baselineSsns + ")");
+            int deleted = st.executeUpdate("DELETE FROM EMPLOYEE WHERE SSN NOT IN (" + baselineSsns + ")");
+            if (deleted > 0) {
+                System.out.println("Cleaned up " + deleted + " synthetic employees from previous run.\n");
+            }
+        }
     }
 
     // 1) Insert 3,000 random employees respecting all schema constraints
