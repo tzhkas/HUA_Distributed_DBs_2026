@@ -170,13 +170,16 @@ public class ErgasiaBD {
                 System.out.println("Statistics updated successfully!");
             }
 
-            //Diagrafi tou evretiriou pou uparxei idi
-            try (Statement stmt = conn.createStatement()){
-                stmt.executeUpdate("DROP INDEX IDX_EMPLOYEE_DNO");
-            } catch (SQLException e) {
-                //An to evretirio den uparxei, sunexizoume kanonika
-                if (e.getErrorCode() != 1418) {
-                    throw e;
+            //Diagrafi twn evretiriwn pou uparxoun idi
+            String[] indexes = {"IDX_EMPLOYEE_DNO","IDX_EMPLOYEE_DNO_NAMES"};
+            for(String index : indexes){
+                try(Statement stmt = conn.createStatement()){
+                    stmt.executeUpdate("DROP INDEX " + index);
+                } catch (SQLException e){
+                    //An to evretirio den iparxei sunexizoume kanonika
+                    if (e.getErrorCode() != 1418) {
+                        throw e;
+                    }
                 }
             }
 
@@ -219,9 +222,9 @@ public class ErgasiaBD {
             }
 
             //----4o zitoumeno: Dimiourgia euretiriou kai sugkrisi----
-            //Dimiourgia evretiriou stin stili DNO
-            String createIndexQuery = "CREATE INDEX IDX_EMPLOYEE_DNO " +
-                                    "ON EMPLOYEE (DNO)";
+            //Dimiourgia sinthetou evetiriou 
+            String createIndexQuery = "CREATE INDEX IDX_EMPLOYEE_DNO_NAMES " +
+                                    "ON EMPLOYEE (DNO, LNAME, FNAME)";
             //Ektelesi entolis dimiourgias evretiriou
             try(Statement stmt = conn.createStatement()) {
                 stmt.executeUpdate(createIndexQuery);
